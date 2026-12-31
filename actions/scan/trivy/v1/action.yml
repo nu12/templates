@@ -1,0 +1,30 @@
+name: 'Run scan (trivy)'
+description: 'Run security scan (trivy)'
+inputs:
+  trivy-command:
+    description: 'Trivy command (image, fs, etc)'
+    required: false
+    default: 'fs'
+  trivy-args:
+    description: 'Trivy arguments'
+    required: false
+    default: '.'
+runs:
+  using: "composite"
+  steps:
+  - name: Checkout code
+    uses: actions/checkout@v7
+
+  - name: Setup Trivy
+    uses: nu12/templates/actions/setup/trivy/v1@main
+
+  - name: Run trivy scan
+    run: |
+      trivy ${{ inputs.trivy-command }} ${{ inputs.trivy-args }} -f sarif | tee -a trivy.sarif
+    shell: bash
+
+  - name: Upload results
+    uses: github/codeql-action/upload-sarif@v4
+    with:
+      sarif_file: trivy.sarif
+    

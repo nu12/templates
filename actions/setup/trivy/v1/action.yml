@@ -1,0 +1,10 @@
+name: 'Setup (Trivy)'
+description: 'Setup Trivy'
+runs:
+  using: "composite"
+  steps:
+  - name: Install Trivy
+    run: |
+      sudo apt-get install trivy
+      trivy --version
+    shell: bash
